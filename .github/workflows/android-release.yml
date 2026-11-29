@@ -82,19 +82,51 @@ jobs:
             printf '%s' "$KEYSTORE_BASE64" | tr -d ' \t\r\n' | base64 --decode > my-upload-key.jks
             export KEYSTORE_PATH="$GITHUB_WORKSPACE/my-upload-key.jks"
 
-            if ! keytool -importkeystore \
-              -srckeystore "$KEYSTORE_PATH" \
-              -srcalias upload \
-              -srcstorepass "$STORE_PASSWORD" \
-              -srckeypass "$KEY_PASSWORD" \
-              -destkeystore /tmp/verify-key.p12 \
-              -deststoretype PKCS12 \
-              -deststorepass verify123 >/dev/null 2>&1; then
-              rm -f /tmp/verify-key.p12 my-upload-key.jks
-              echo "::error::GitHub Secrets mismatch: KEY_PASSWORD or STORE_PASSWORD does not match alias 'upload' in KEYSTORE_BASE64."
+            cat << 'EOF' > /tmp/CheckKeystore.java
+import java.io.File;
+import java.security.KeyStore;
+
+public class CheckKeystore {
+    public static void main(String[] args) throws Exception {
+        File file = new File(args[0]);
+        String alias = args[1];
+        char[] storePass = args[2].toCharArray();
+        char[] keyPass = args[3].toCharArray();
+
+        KeyStore ks = KeyStore.getInstance(file, storePass);
+        if (!ks.containsAlias(alias)) {
+            System.err.println("Alias '" + alias + "' not found in keystore.");
+            System.exit(2);
+        }
+        try {
+            ks.getKey(alias, keyPass);
+            System.out.println("OK_KEYPASS");
+        } catch (Exception e) {
+            if ("PKCS12".equalsIgnoreCase(ks.getType())) {
+                try {
+                    ks.getKey(alias, storePass);
+                    System.out.println("FALLBACK_STOREPASS");
+                    return;
+                } catch (Exception ignored) {
+                }
+            }
+            System.err.println("Cannot decrypt key '" + alias + "': " + e.getMessage());
+            System.exit(3);
+        }
+    }
+}
+EOF
+            if ! KEY_CHECK_STATUS=$(java /tmp/CheckKeystore.java "$KEYSTORE_PATH" upload "$STORE_PASSWORD" "$KEY_PASSWORD"); then
+              rm -f /tmp/CheckKeystore.java my-upload-key.jks
+              echo "::error::GitHub Secrets mismatch: KEYSTORE_BASE64, STORE_PASSWORD, or KEY_PASSWORD could not unlock alias 'upload'."
               exit 1
             fi
-            rm -f /tmp/verify-key.p12
+            rm -f /tmp/CheckKeystore.java
+
+            if [ "$KEY_CHECK_STATUS" = "FALLBACK_STOREPASS" ]; then
+              echo "::warning::KEY_PASSWORD did not match PKCS12 key; using STORE_PASSWORD instead. Consider updating KEY_PASSWORD secret to match STORE_PASSWORD."
+              export KEY_PASSWORD="$STORE_PASSWORD"
+            fi
 
             gradle :app:assembleRelease --no-daemon
             rm -f my-upload-key.jks
