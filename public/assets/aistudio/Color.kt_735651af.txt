@@ -1,0 +1,39 @@
+package com.example.apiclient.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// ---- Base palette (dark) ----
+val Background = Color(0xFF0E0F13)
+val SurfaceLow = Color(0xFF12141A)      // bottom nav, code block
+val Surface = Color(0xFF171920)         // cards
+val SurfaceHigh = Color(0xFF1D2029)
+val SurfaceHighest = Color(0xFF262A33)  // selected segment, borders
+val Border = Color(0xFF262A33)
+val Divider = Color(0xFF20232B)
+
+val TextPrimary = Color(0xFFECEEF3)
+val TextMuted = Color(0xFF9AA1AF)
+val TextFaint = Color(0xFF6B7280)       // line numbers only
+
+val Accent = Color(0xFF5EEAD4)
+val OnAccent = Color(0xFF06231F)
+val AccentContainer = Color(0xFF0F2E2A)
+
+// ---- Status ----
+val Success = Color(0xFF4ADE80)
+val Warning = Color(0xFFFBBF24)
+val Danger = Color(0xFFF87171)
+val OnDanger = Color(0xFF1A0A0A)
+
+// ---- HTTP methods (container / content) ----
+val GetContainer = Color(0xFF12301F);    val GetContent = Color(0xFF4ADE80)
+val PostContainer = Color(0xFF35290A);   val PostContent = Color(0xFFFBBF24)
+val PutContainer = Color(0xFF12263F);    val PutContent = Color(0xFF60A5FA)
+val PatchContainer = Color(0xFF2A1A3D);  val PatchContent = Color(0xFFC084FC)
+val DeleteContainer = Color(0xFF3A1717); val DeleteContent = Color(0xFFF87171)
+
+// ---- JSON syntax ----
+val SyntaxKey = Color(0xFF7DD3FC)
+val SyntaxString = Color(0xFF86EFAC)
+val SyntaxNumber = Color(0xFFFCD34D)
+val SyntaxKeyword = Color(0xFFC4B5FD)   // true / false / null

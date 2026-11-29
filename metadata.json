@@ -1,0 +1,8 @@
+{
+  "name": "ApiClient",
+  "description": "Modern Material 3 Android API Client with light and dark themes, HTTP request builder, syntax-highlighted JSON viewer, cURL import/export, collections, and environment variables.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

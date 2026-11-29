@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ApiClient</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_request">Request</string>
+    <string name="nav_response">Response</string>
+    <string name="nav_envs">Envs</string>
+    <string name="workspace_title">Workspace</string>
+    <string name="paste_url_or_curl_hint">Paste a URL or cURL…</string>
+    <string name="section_recent">RECENT</string>
+    <string name="section_collections">COLLECTIONS</string>
+    <string name="section_variables">VARIABLES</string>
+    <string name="environments_title">Environments</string>
+    <string name="response_title">Response</string>
+    <string name="action_send">Send</string>
+    <string name="action_curl">cURL</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_save">Save</string>
+    <string name="action_share">Share</string>
+    <string name="action_add_variable">+ Add variable</string>
+    <string name="theme_mode_title">Appearance</string>
+    <string name="app_version_label">v1.0.0</string>
+</resources>
