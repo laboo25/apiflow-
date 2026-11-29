@@ -83,39 +83,39 @@ jobs:
             export KEYSTORE_PATH="$GITHUB_WORKSPACE/my-upload-key.jks"
 
             cat << 'EOF' > /tmp/CheckKeystore.java
-import java.io.File;
-import java.security.KeyStore;
+            import java.io.File;
+            import java.security.KeyStore;
 
-public class CheckKeystore {
-    public static void main(String[] args) throws Exception {
-        File file = new File(args[0]);
-        String alias = args[1];
-        char[] storePass = args[2].toCharArray();
-        char[] keyPass = args[3].toCharArray();
+            public class CheckKeystore {
+                public static void main(String[] args) throws Exception {
+                    File file = new File(args[0]);
+                    String alias = args[1];
+                    char[] storePass = args[2].toCharArray();
+                    char[] keyPass = args[3].toCharArray();
 
-        KeyStore ks = KeyStore.getInstance(file, storePass);
-        if (!ks.containsAlias(alias)) {
-            System.err.println("Alias '" + alias + "' not found in keystore.");
-            System.exit(2);
-        }
-        try {
-            ks.getKey(alias, keyPass);
-            System.out.println("OK_KEYPASS");
-        } catch (Exception e) {
-            if ("PKCS12".equalsIgnoreCase(ks.getType())) {
-                try {
-                    ks.getKey(alias, storePass);
-                    System.out.println("FALLBACK_STOREPASS");
-                    return;
-                } catch (Exception ignored) {
+                    KeyStore ks = KeyStore.getInstance(file, storePass);
+                    if (!ks.containsAlias(alias)) {
+                        System.err.println("Alias '" + alias + "' not found in keystore.");
+                        System.exit(2);
+                    }
+                    try {
+                        ks.getKey(alias, keyPass);
+                        System.out.println("OK_KEYPASS");
+                    } catch (Exception e) {
+                        if ("PKCS12".equalsIgnoreCase(ks.getType())) {
+                            try {
+                                ks.getKey(alias, storePass);
+                                System.out.println("FALLBACK_STOREPASS");
+                                return;
+                            } catch (Exception ignored) {
+                            }
+                        }
+                        System.err.println("Cannot decrypt key '" + alias + "': " + e.getMessage());
+                        System.exit(3);
+                    }
                 }
             }
-            System.err.println("Cannot decrypt key '" + alias + "': " + e.getMessage());
-            System.exit(3);
-        }
-    }
-}
-EOF
+          EOF
             if ! KEY_CHECK_STATUS=$(java /tmp/CheckKeystore.java "$KEYSTORE_PATH" upload "$STORE_PASSWORD" "$KEY_PASSWORD"); then
               rm -f /tmp/CheckKeystore.java my-upload-key.jks
               echo "::error::GitHub Secrets mismatch: KEYSTORE_BASE64, STORE_PASSWORD, or KEY_PASSWORD could not unlock alias 'upload'."
